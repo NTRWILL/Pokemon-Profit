@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Controle Pokemon</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">P</span>
+          <div>
+            <h1>Controle Pokemon</h1>
+            <p>Cartas, compra, venda e resultado real.</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Navegacao principal">
+          <button class="nav-item active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="nav-item" data-view="cards" type="button">Minhas cartas</button>
+          <button class="nav-item" data-view="public" type="button">Publico</button>
+          <button class="nav-item" data-view="account" type="button">Conta</button>
+        </nav>
+
+        <div class="session-card">
+          <p class="eyebrow">Usuario</p>
+          <strong id="sessionName">Visitante</strong>
+          <button id="logoutBtn" class="text-button hidden" type="button">Sair</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="authView" class="auth-layout">
+          <div class="auth-copy">
+            <p class="eyebrow">Carteira de cartas</p>
+            <h2>Controle lucro, prejuizo e valorizacao sem depender da planilha.</h2>
+            <p>Cadastre cartas, acompanhe preco atual, registre vendas e escolha o que fica publico.</p>
+          </div>
+
+          <div class="auth-panel">
+            <div class="tabs" role="tablist" aria-label="Acesso">
+              <button id="loginTab" class="tab active" type="button">Entrar</button>
+              <button id="registerTab" class="tab" type="button">Cadastrar</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+              <label>
+                Usuario
+                <input id="loginUser" autocomplete="username" required>
+              </label>
+              <label>
+                Senha
+                <input id="loginPassword" type="password" autocomplete="current-password" required>
+              </label>
+              <button class="primary-button" type="submit">Entrar</button>
+            </form>
+
+            <form id="registerForm" class="auth-form hidden">
+              <label>
+                Usuario publico
+                <input id="registerUser" autocomplete="username" required minlength="3" maxlength="24">
+              </label>
+              <label>
+                Senha
+                <input id="registerPassword" type="password" autocomplete="new-password" required minlength="6">
+              </label>
+              <button class="primary-button" type="submit">Criar conta</button>
+            </form>
+
+            <p id="authMessage" class="message" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section id="appView" class="hidden">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow" id="viewEyebrow">Dashboard</p>
+              <h2 id="viewTitle">Resumo da carteira</h2>
+            </div>
+            <button id="newCardBtn" class="primary-button" type="button">Nova carta</button>
+          </header>
+
+          <section id="dashboardView" class="view-section">
+            <div class="metrics-grid">
+              <article class="metric">
+                <span>Total investido</span>
+                <strong id="metricInvested">R$ 0,00</strong>
+              </article>
+              <article class="metric">
+                <span>Valor atual</span>
+                <strong id="metricCurrent">R$ 0,00</strong>
+              </article>
+              <article class="metric">
+                <span>Lucro realizado</span>
+                <strong id="metricRealized">R$ 0,00</strong>
+              </article>
+              <article class="metric">
+                <span>Cartas publicas</span>
+                <strong id="metricPublic">0</strong>
+              </article>
+            </div>
+
+            <div class="split-layout">
+              <section class="panel">
+                <div class="panel-header">
+                  <h3>Ultimas cartas</h3>
+                </div>
+                <div id="recentCards" class="compact-list"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <h3>Inflacao</h3>
+                </div>
+                <form id="inflationForm" class="settings-form">
+                  <label>
+                    Inflacao anual usada nos calculos
+                    <div class="input-suffix">
+                      <input id="inflationInput" type="number" step="0.01" min="-99" max="999">
+                      <span>% a.a.</span>
+                    </div>
+                  </label>
+                  <button class="secondary-button" type="submit">Salvar taxa</button>
+                </form>
+              </section>
+            </div>
+          </section>
+
+          <section id="cardsView" class="view-section hidden">
+            <div class="table-tools">
+              <input id="searchInput" placeholder="Buscar por carta ou colecao">
+              <select id="statusFilter">
+                <option value="all">Todas</option>
+                <option value="open">Em carteira</option>
+                <option value="sold">Vendidas</option>
+                <option value="public">Publicas</option>
+                <option value="private">Privadas</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Carta</th>
+                    <th>Colecao</th>
+                    <th>Compra</th>
+                    <th>Preco atual</th>
+                    <th>Val. nominal</th>
+                    <th>Val. real</th>
+                    <th>Venda</th>
+                    <th>Lucro real</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cardsTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="publicView" class="view-section hidden">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Usuarios e cartas publicas</h3>
+              </div>
+              <div id="publicDirectory" class="public-grid"></div>
+            </div>
+          </section>
+
+          <section id="accountView" class="view-section hidden">
+            <div class="panel account-panel">
+              <div class="panel-header">
+                <h3>Conta publica</h3>
+              </div>
+              <p>Seu usuario aparece no diretorio publico. Cada carta pode ser publica ou privada individualmente.</p>
+              <dl class="account-facts">
+                <div>
+                  <dt>Usuario</dt>
+                  <dd id="accountUser">-</dd>
+                </div>
+                <div>
+                  <dt>Cartas cadastradas</dt>
+                  <dd id="accountCards">0</dd>
+                </div>
+                <div>
+                  <dt>Cartas publicas</dt>
+                  <dd id="accountPublicCards">0</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="cardDialog">
+      <form id="cardForm" class="card-form" method="dialog">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">Cadastro</p>
+            <h2 id="dialogTitle">Nova carta</h2>
+          </div>
+          <button id="closeDialogBtn" class="icon-button" type="button" aria-label="Fechar">x</button>
+        </header>
+
+        <input id="cardId" type="hidden">
+        <div class="form-grid">
+          <label>
+            Carta
+            <input id="cardName" required>
+          </label>
+          <label>
+            Colecao
+            <input id="cardCollection">
+          </label>
+          <label>
+            Data de compra
+            <input id="purchaseDate" type="date" required>
+          </label>
+          <label>
+            Preco de compra
+            <input id="purchasePrice" type="number" step="0.01" min="0" required>
+          </label>
+          <label>
+            Preco atual
+            <input id="currentPrice" type="number" step="0.01" min="0" required>
+          </label>
+          <label>
+            Imagem da carta
+            <input id="cardImage" type="file" accept="image/*">
+          </label>
+        </div>
+
+        <div class="toggles">
+          <label class="check-row">
+            <input id="isPublic" type="checkbox">
+            Carta publica
+          </label>
+          <label class="check-row">
+            <input id="isSold" type="checkbox">
+            Carta vendida
+          </label>
+        </div>
+
+        <div id="saleFields" class="form-grid hidden">
+          <label>
+            Data da venda
+            <input id="saleDate" type="date">
+          </label>
+          <label>
+            Preco de venda
+            <input id="salePrice" type="number" step="0.01" min="0">
+          </label>
+        </div>
+
+        <div class="preview-row">
+          <div id="imagePreview" class="image-preview">Sem imagem</div>
+          <div id="calcPreview" class="calc-preview"></div>
+        </div>
+
+        <footer class="dialog-actions">
+          <button id="deleteCardBtn" class="danger-button hidden" type="button">Excluir</button>
+          <div>
+            <button class="secondary-button" id="cancelCardBtn" type="button">Cancelar</button>
+            <button class="primary-button" type="submit">Salvar</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
